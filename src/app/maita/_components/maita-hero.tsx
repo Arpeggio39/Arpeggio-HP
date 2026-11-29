@@ -122,7 +122,7 @@ export function MaitaHero() {
           <Link
             href="/maita/5th/"
             aria-label="5周年ページを開く"
-            className="flex w-72 items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-miku-blue to-maita-purple px-6 py-2 text-xs font-bold text-white! shadow-md transition-transform duration-500 hover:scale-105 active:scale-95 md:w-auto md:space-x-4 md:px-20 md:text-2xl"
+            className="liquid-glass-control flex w-72 items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-miku-blue to-maita-purple px-6 py-2 text-xs font-bold text-white! transition-transform duration-500 hover:scale-105 active:scale-95 md:w-auto md:space-x-4 md:px-20 md:text-2xl"
           >
             <Image
               src="/images/maita/anniversary/icon.webp"

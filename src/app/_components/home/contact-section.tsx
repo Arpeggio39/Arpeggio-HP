@@ -47,7 +47,7 @@ export function ContactSection() {
           href="https://twitter.com/arpeggio_kouhou"
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-lg bg-black px-4 py-2 text-lg text-white! transition-colors duration-200 sm:px-5 sm:py-3 sm:text-xl md:px-6 md:text-2xl"
+          className="liquid-glass-control rounded-full bg-black px-4 py-2 text-lg text-white! transition-colors duration-200 sm:px-5 sm:py-3 sm:text-xl md:px-6 md:text-2xl"
         >
           Xを見る
         </a>

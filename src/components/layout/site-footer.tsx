@@ -26,7 +26,7 @@ export function SiteFooter({
           href="https://twitter.com/arpeggio_kouhou"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black text-white! transition-colors duration-200 hover:bg-gray-800"
+          className="liquid-glass-control inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black text-white! transition-colors duration-200 hover:bg-gray-800"
           aria-label="ArpeggioのXを見る"
         >
           <svg

@@ -1,0 +1,181 @@
+const SAMPLE_SIZE = 32;
+const ARTWORK_SELECTOR = "[data-header-art]";
+const LIGHT_BACKGROUND = 0.97;
+const CONTRAST_CROSSOVER = Math.sqrt(0.05 * 1.05) - 0.05;
+
+function linearChannel(channel: number) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(pixels: Uint8ClampedArray, index = 0) {
+  return (
+    0.2126 * linearChannel(pixels[index]) +
+    0.7152 * linearChannel(pixels[index + 1]) +
+    0.0722 * linearChannel(pixels[index + 2])
+  );
+}
+
+function canvasContext(size: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  return canvas.getContext("2d", { willReadFrequently: true });
+}
+
+function createPageSampler() {
+  const colorContext = canvasContext(1);
+  const artContext = canvasContext(SAMPLE_SIZE);
+  const colors = new Map<string, number | null>();
+  const artworkPixels = new WeakMap<
+    HTMLImageElement,
+    Uint8ClampedArray | null
+  >();
+
+  function backgroundLuminance(color: string) {
+    if (!colorContext || color === "rgba(0, 0, 0, 0)") return null;
+    if (colors.has(color)) return colors.get(color) ?? null;
+
+    colorContext.clearRect(0, 0, 1, 1);
+    colorContext.fillStyle = color;
+    colorContext.fillRect(0, 0, 1, 1);
+    const { data } = colorContext.getImageData(0, 0, 1, 1);
+    const value = data[3] >= 230 ? luminance(data) : null;
+    colors.set(color, value);
+    return value;
+  }
+
+  function sampleArtwork(frame: Element, x: number, y: number) {
+    const image = frame.querySelector<HTMLImageElement>(
+      '[data-active="true"] img',
+    );
+    if (!artContext || !image?.complete || !image.naturalWidth) return null;
+
+    if (!artworkPixels.has(image)) {
+      try {
+        artContext.clearRect(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+        artContext.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+        artworkPixels.set(
+          image,
+          artContext.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data,
+        );
+      } catch {
+        artworkPixels.set(image, null);
+      }
+    }
+    const pixels = artworkPixels.get(image);
+    if (!pixels) return null;
+
+    // Map the sampled point to the hero image after object-fit and positioning.
+    const bounds = image.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const { objectFit, objectPosition } = getComputedStyle(image);
+    const fitScale = objectFit === "contain" ? Math.min : Math.max;
+    const scale = fitScale(
+      bounds.width / image.naturalWidth,
+      bounds.height / image.naturalHeight,
+    );
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const [left, top] = objectPosition.split(" ").map(Number.parseFloat);
+    const photoLeft = bounds.left + (bounds.width - width) * (left / 100);
+    const photoTop = bounds.top + (bounds.height - height) * (top / 100);
+    const column = Math.max(
+      0,
+      Math.min(
+        SAMPLE_SIZE - 1,
+        Math.floor(((x - photoLeft) / width) * SAMPLE_SIZE),
+      ),
+    );
+    const row = Math.max(
+      0,
+      Math.min(
+        SAMPLE_SIZE - 1,
+        Math.floor(((y - photoTop) / height) * SAMPLE_SIZE),
+      ),
+    );
+    const index = (row * SAMPLE_SIZE + column) * 4;
+
+    // The lower part of the hero blends back into the light page background.
+    const area = frame.getBoundingClientRect();
+    const fade = Math.max(
+      0,
+      Math.min(1, (y - area.top - area.height * 0.79) / (area.height * 0.21)),
+    );
+    const coverage = (pixels[index + 3] / 255) * (1 - fade);
+    return (
+      luminance(pixels, index) * coverage + LIGHT_BACKGROUND * (1 - coverage)
+    );
+  }
+
+  return (main: Element, x: number, y: number) => {
+    let element =
+      document.elementsFromPoint(x, y).find((item) => main.contains(item)) ??
+      document.body;
+    const artwork = element.closest(ARTWORK_SELECTOR);
+    if (artwork) {
+      const sampled = sampleArtwork(artwork, x, y);
+      if (sampled !== null) return sampled;
+    }
+
+    while (element) {
+      const sampled = backgroundLuminance(
+        getComputedStyle(element).backgroundColor,
+      );
+      if (sampled !== null) return sampled;
+      if (!element.parentElement) break;
+      element = element.parentElement;
+    }
+
+    return LIGHT_BACKGROUND;
+  };
+}
+
+export function watchHeaderBackdrop(
+  surface: HTMLElement,
+  setDark: (dark: boolean) => void,
+) {
+  const main = document.getElementById("main-content") ?? document.body;
+
+  const sample = createPageSampler();
+  let scheduled = 0;
+
+  function update() {
+    scheduled = 0;
+    const rect = surface.getBoundingClientRect();
+    const y = rect.top + rect.height / 2;
+    const points = [0.22, 0.59, 0.83];
+    const average =
+      points.reduce(
+        (sum, fraction) =>
+          sum + sample(main, rect.left + rect.width * fraction, y),
+        0,
+      ) / points.length;
+    setDark(average < CONTRAST_CROSSOVER);
+  }
+
+  function schedule() {
+    if (!scheduled) scheduled = window.requestAnimationFrame(update);
+  }
+
+  const art = main.querySelector(ARTWORK_SELECTOR);
+  const observer = art ? new MutationObserver(schedule) : null;
+  if (art) {
+    observer?.observe(art, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-active"],
+    });
+    art.addEventListener("load", schedule, true);
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
+
+  return () => {
+    window.cancelAnimationFrame(scheduled);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    art?.removeEventListener("load", schedule, true);
+    observer?.disconnect();
+  };
+}

@@ -83,7 +83,7 @@ export function GroupOverview() {
 
       <Link
         href="/activity"
-        className="relative z-10 mt-10 rounded-lg bg-miku-blue px-6 py-3 text-lg font-semibold text-white! transition-colors duration-200 hover:bg-miku-pink sm:px-8 sm:py-4 sm:text-xl md:px-10 md:text-2xl"
+        className="liquid-glass-control relative z-10 mt-10 rounded-full bg-miku-blue px-6 py-3 text-lg font-semibold text-white! transition-colors duration-200 hover:bg-miku-pink sm:px-8 sm:py-4 sm:text-xl md:px-10 md:text-2xl"
       >
         各班の活動内容を見る
       </Link>

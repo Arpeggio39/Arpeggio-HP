@@ -48,11 +48,11 @@ function LyricsDialog({ track, onClose }: LyricsDialogProps) {
       }}
       onClose={onClose}
     >
-      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg bg-white p-6">
+      <div className="liquid-glass max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl p-6">
         <form method="dialog" className="flex justify-end">
           <button
             type="submit"
-            className="rounded bg-gray-300 px-4 py-2 text-black transition-colors hover:bg-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-blue"
+            className="liquid-glass-control rounded-full bg-gray-100 px-4 py-2 text-black transition-colors hover:bg-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-blue"
           >
             閉じる
           </button>
@@ -121,7 +121,7 @@ function AlbumTracks({
             details?.removeAttribute("open");
             details?.querySelector("summary")?.focus();
           }}
-          className="rounded bg-gray-300 px-4 py-2 text-black transition-colors hover:bg-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-blue"
+          className="liquid-glass-control rounded-full bg-gray-100 px-4 py-2 text-black transition-colors hover:bg-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-miku-blue"
         >
           閉じる
         </button>

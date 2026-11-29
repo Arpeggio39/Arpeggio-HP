@@ -33,7 +33,7 @@ export function MaitaHighlight() {
             </p>
             <Link
               href="/maita"
-              className="mt-6 inline-block rounded-lg bg-maita-purple px-5 py-3 text-base font-semibold text-white! transition-colors duration-200 hover:bg-maita-purple-hover sm:px-6 sm:text-lg"
+              className="liquid-glass-control mt-6 inline-block rounded-full bg-maita-purple px-5 py-3 text-base font-semibold text-white! transition-colors duration-200 hover:bg-maita-purple-hover sm:px-6 sm:text-lg"
             >
               琵音マイタをもっと見る
             </Link>
