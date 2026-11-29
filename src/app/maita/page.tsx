@@ -39,7 +39,7 @@ export default function MaitaPage() {
               href="https://utau2008.xrea.jp/"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-block rounded-lg bg-maita-purple px-5 py-2.5 text-base font-semibold text-white! transition-colors hover:bg-maita-purple-hover sm:px-6 sm:py-3 sm:text-lg"
+              className="liquid-glass-control mt-4 inline-block rounded-full bg-maita-purple px-5 py-2.5 text-base font-semibold text-white! transition-colors hover:bg-maita-purple-hover sm:px-6 sm:py-3 sm:text-lg"
             >
               UTAU公式サイトを見る
             </a>

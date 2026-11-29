@@ -104,7 +104,7 @@ export function TermsDownloadDialog({
       }}
       onClose={finalizeClose}
     >
-      <div className="rounded-lg bg-white p-6">
+      <div className="liquid-glass rounded-3xl p-6">
         <h2 id="download-dialog-title" className="mb-4 text-2xl font-bold">
           {copy.title(itemName)}
         </h2>

@@ -72,9 +72,12 @@ export function PostFestivalHeader() {
 
   return (
     <header className="flex justify-center bg-black p-4 text-white sm:p-7">
-      <nav aria-label="投稿祭ナビゲーション">
+      <nav
+        aria-label="投稿祭ナビゲーション"
+        className="liquid-glass liquid-glass-dark rounded-full px-2 py-3 sm:px-8"
+      >
         <ul
-          className={`${styles.navList} relative flex items-center gap-4 text-sm font-light tracking-widest sm:gap-8 sm:text-lg lg:gap-12`}
+          className={`${styles.navList} relative flex items-center gap-2.5 text-sm font-light tracking-widest min-[390px]:gap-4 sm:gap-8 sm:text-lg lg:gap-12`}
         >
           {postFestivalNavigation.map((item) => {
             if (item.type === "menu") {
@@ -103,7 +106,7 @@ export function PostFestivalHeader() {
                   </button>
                   <div
                     id="post-festival-blog-menu"
-                    className={`${styles.dropdown} absolute top-full left-0 z-10 mt-2 rounded-lg bg-gray-800 text-white shadow-lg`}
+                    className={`liquid-glass liquid-glass-dark ${styles.dropdown} absolute top-full left-0 z-10 mt-2 rounded-2xl`}
                   >
                     <ul className="mt-5 mr-4 mb-3 ml-4 space-y-2">
                       {item.items.map((blogItem) => (

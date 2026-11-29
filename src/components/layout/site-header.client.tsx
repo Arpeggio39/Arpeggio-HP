@@ -2,24 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { siteNavigation, type NavigationLink } from "@/data/navigation";
 
+import { watchHeaderBackdrop } from "./site-header-contrast";
+import styles from "./site-header.module.css";
+
 type NavigationItemProps = Readonly<{
   item: NavigationLink;
-  className: string;
+  pathname: string;
   onNavigate?: () => void;
 }>;
 
-function NavigationItem({ item, className, onNavigate }: NavigationItemProps) {
+function NavigationItem({ item, pathname, onNavigate }: NavigationItemProps) {
   if (item.type === "external") {
     return (
       <a
         href={item.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={className}
+        className={styles.navLink}
         onClick={onNavigate}
       >
         {item.label}
@@ -27,8 +31,20 @@ function NavigationItem({ item, className, onNavigate }: NavigationItemProps) {
     );
   }
 
+  const current =
+    pathname === item.href
+      ? "page"
+      : item.href !== "/" && pathname.startsWith(`${item.href}/`)
+        ? "location"
+        : undefined;
+
   return (
-    <Link href={item.href} className={className} onClick={onNavigate}>
+    <Link
+      href={item.href}
+      aria-current={current}
+      className={styles.navLink}
+      onClick={onNavigate}
+    >
       {item.label}
     </Link>
   );
@@ -46,11 +62,9 @@ function BrandLink({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
         alt="Arpeggio Logo"
         width={32}
         height={32}
-        className="h-8 w-8"
+        className={styles.brandMark}
       />
-      <span className="text-lg font-light tracking-widest text-black">
-        Arpeggio
-      </span>
+      <span className="text-lg font-light tracking-widest">Arpeggio</span>
     </Link>
   );
 }
@@ -94,8 +108,20 @@ function CloseIcon() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname().replace(/\/$/, "") || "/";
   const menuDialogRef = useRef<HTMLDialogElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const [darkBackdrop, setDarkBackdrop] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const glassClass = darkBackdrop
+    ? "liquid-glass liquid-glass-dark"
+    : "liquid-glass";
+
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    if (surface && !isMenuOpen)
+      return watchHeaderBackdrop(surface, setDarkBackdrop);
+  }, [pathname, isMenuOpen]);
 
   useEffect(() => {
     const dialog = menuDialogRef.current;
@@ -133,20 +159,24 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 z-40 flex w-full justify-center bg-transparent text-black">
-        <div className="relative mt-6 h-16 w-[91.6667%] max-w-4xl overflow-hidden rounded-3xl border border-gray-200/50 bg-white/90 shadow-lg backdrop-blur-md">
-          <div className="flex h-16 items-center justify-between px-6 py-3">
+      <header className={styles.header} data-menu-open={isMenuOpen}>
+        <div
+          ref={surfaceRef}
+          className={`${glassClass} ${styles.surface}`}
+          data-dark={darkBackdrop}
+        >
+          <div className={styles.inner}>
             <BrandLink />
 
             <nav
-              className="hidden space-x-4 lg:flex"
+              className="hidden items-center gap-1 lg:flex"
               aria-label="メインナビゲーション"
             >
               {siteNavigation.map((item) => (
                 <NavigationItem
                   key={item.href}
                   item={item}
-                  className="rounded-lg px-4 py-2 font-light tracking-widest text-black transition-colors hover:text-pink-500"
+                  pathname={pathname}
                 />
               ))}
             </nav>
@@ -154,7 +184,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openMenu}
-              className="-m-2 p-2 text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 lg:hidden"
+              className={styles.toggle}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation-dialog"
               aria-label="メニューを開く"
@@ -169,7 +199,7 @@ export function SiteHeader() {
         ref={menuDialogRef}
         id="mobile-navigation-dialog"
         aria-label="モバイルナビゲーション"
-        className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:backdrop-blur-xs lg:hidden"
+        className={styles.menuDialog}
         onClick={(event) => {
           if (event.target === event.currentTarget) {
             closeMenu();
@@ -177,35 +207,36 @@ export function SiteHeader() {
         }}
         onClose={() => setIsMenuOpen(false)}
       >
-        <div className="pointer-events-none flex w-full justify-center">
-          <div className="pointer-events-auto relative mt-6 h-[320px] w-[91.6667%] max-w-4xl overflow-hidden rounded-3xl border border-gray-200/50 bg-white/90 shadow-lg backdrop-blur-md">
-            <div className="flex h-16 items-center justify-between px-6 py-3">
-              <BrandLink onNavigate={closeMenu} />
-              <button
-                type="button"
-                autoFocus
-                onClick={closeMenu}
-                className="-m-2 p-2 text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500"
-                aria-label="メニューを閉じる"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-
-            <nav
-              aria-label="モバイルナビゲーション"
-              className="mt-4 flex flex-col items-start space-y-3 px-6 pb-6"
+        <div
+          className={`${glassClass} ${styles.menuPanel}`}
+          data-dark={darkBackdrop}
+        >
+          <div className={styles.inner}>
+            <BrandLink onNavigate={closeMenu} />
+            <button
+              type="button"
+              autoFocus
+              onClick={closeMenu}
+              className={styles.toggle}
+              aria-label="メニューを閉じる"
             >
-              {siteNavigation.map((item) => (
-                <NavigationItem
-                  key={item.href}
-                  item={item}
-                  className="text-lg font-light tracking-widest text-black transition-colors hover:text-pink-500"
-                  onNavigate={closeMenu}
-                />
-              ))}
-            </nav>
+              <CloseIcon />
+            </button>
           </div>
+
+          <nav
+            aria-label="モバイルナビゲーション"
+            className={styles.mobileLinks}
+          >
+            {siteNavigation.map((item) => (
+              <NavigationItem
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                onNavigate={closeMenu}
+              />
+            ))}
+          </nav>
         </div>
       </dialog>
     </>
