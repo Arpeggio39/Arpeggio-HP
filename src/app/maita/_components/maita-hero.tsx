@@ -120,7 +120,7 @@ export function MaitaHero() {
       >
         <div className="animate-bounce-jitter">
           <Link
-            href="/maita/5th/"
+            href="/maita/5th/#anniversary-top"
             aria-label="5周年ページを開く"
             className="liquid-glass-control flex w-72 items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-miku-blue to-maita-purple px-6 py-2 text-xs font-bold text-white! transition-transform duration-500 hover:scale-105 active:scale-95 md:w-auto md:space-x-4 md:px-20 md:text-2xl"
           >

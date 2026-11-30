@@ -11,10 +11,16 @@ import {
 
 import { heroIllustrations } from "@/data/anniversary-illustrations";
 
+import { AnniversaryOpening } from "./anniversary-opening.client";
 import styles from "./anniversary.module.css";
 
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const SLIDE_DURATION = 6500;
+const anniversaryLogo = {
+  src: "/images/maita/anniversary/header.webp",
+  width: 1500,
+  height: 500,
+} as const;
 const slideCount = heroIllustrations.length;
 
 function subscribeToMotion(callback: () => void) {
@@ -38,6 +44,7 @@ export function AnniversaryHero() {
     next: 1,
   });
   const frameRef = useRef<HTMLDivElement>(null);
+  const landingLogoRef = useRef<HTMLImageElement>(null);
   const images = useRef(new Map<number, HTMLImageElement>());
   const playing = playingOverride ?? !reduceMotion;
   const currentIllustration = heroIllustrations[rotation.active];
@@ -162,10 +169,9 @@ export function AnniversaryHero() {
       <div className={styles.heroIntro}>
         <h1 className={styles.heroTitle}>
           <Image
-            src="/images/maita/anniversary/header.webp"
+            ref={landingLogoRef}
+            {...anniversaryLogo}
             alt="琵音マイタ 5th Anniversary"
-            width={1500}
-            height={500}
             loading="eager"
           />
         </h1>
@@ -185,6 +191,11 @@ export function AnniversaryHero() {
           {playing ? "自動切り替えを一時停止" : "自動切り替えを再開"}
         </button>
       </div>
+      <AnniversaryOpening
+        logo={anniversaryLogo}
+        landingRef={landingLogoRef}
+        artworkRef={frameRef}
+      />
     </div>
   );
 }

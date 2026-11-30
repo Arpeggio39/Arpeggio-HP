@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function FifthAnniversaryPage() {
   return (
-    <div className={styles.page}>
+    <div id="anniversary-top" className={styles.page}>
       <SiteHeader />
 
       <main id="main-content">

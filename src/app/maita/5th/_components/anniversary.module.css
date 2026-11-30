@@ -19,6 +19,8 @@
 }
 
 .hero {
+  --opening-duration: 1180ms;
+  --opening-logo-fade: 500ms;
   --overlap: clamp(2.75rem, 7vw, 6.4rem);
   --stage-height: clamp(27rem, 72svh, 57rem);
 
@@ -26,6 +28,134 @@
     linear-gradient(0deg, var(--paper), transparent 22%),
     radial-gradient(ellipse at 93% 82%, #f9daf1b3, transparent 37%),
     radial-gradient(ellipse at 4% 75%, #cdebe9cc, transparent 36%), var(--paper);
+}
+
+.opening {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening:not([hidden]) {
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    animation: hideOpening 0s 2.8s forwards;
+  }
+
+  html:has(:target:not([id="anniversary-top"])) .opening:not([hidden]) {
+    display: none;
+  }
+
+  .openingGlass,
+  .openingWhite {
+    position: absolute;
+    inset: 0;
+  }
+
+  .openingGlass {
+    background: linear-gradient(135deg, #ffffffa6, #f5edfc6b 62%, #ffffff96);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .openingWhite {
+    background: #fff;
+  }
+
+  .openingLogo {
+    position: relative;
+    width: min(89vw, 62rem, 230svh);
+    height: auto;
+    transform-origin: top left;
+    animation: fadeOpeningLogo var(--opening-logo-fade) ease-out both;
+  }
+
+  .opening[data-phase="moving"] .openingLogo {
+    animation:
+      fadeOpeningLogo var(--opening-logo-fade) ease-out both,
+      moveOpeningLogo var(--opening-duration) cubic-bezier(0.25, 0.65, 0.24, 1)
+        both;
+  }
+
+  .opening[data-phase="moving"] .openingWhite {
+    animation: fadeOpeningWhite var(--opening-duration) ease-in-out both;
+  }
+
+  .opening[data-phase="moving"] .openingGlass {
+    animation: fadeOpeningGlass var(--opening-duration) ease-in-out both;
+  }
+
+  .hero:has(> .opening[data-phase="moving"]:not([hidden])) .heroTitle {
+    animation: revealOpeningLogo var(--opening-duration) step-end both;
+  }
+
+  @keyframes fadeOpeningLogo {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes moveOpeningLogo {
+    0%,
+    17% {
+      transform: none;
+    }
+    to {
+      transform: translate(var(--opening-x), var(--opening-y))
+        scale(var(--opening-scale));
+    }
+  }
+
+  @keyframes fadeOpeningWhite {
+    0%,
+    18% {
+      opacity: 1;
+    }
+    48%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fadeOpeningGlass {
+    0%,
+    48% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes revealOpeningLogo {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hideOpening {
+    to {
+      visibility: hidden;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .openingGlass {
+    background: #f8f3fb;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .showcase {
@@ -188,6 +318,10 @@
 .heroTitle {
   width: clamp(17rem, 43vw, 38rem);
   max-width: 100%;
+}
+
+.heroTitle,
+.openingLogo {
   filter: drop-shadow(0 4px 12px #fff) drop-shadow(0 4px 24px #fff);
 }
 

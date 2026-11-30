@@ -152,7 +152,7 @@ export default async function AnniversaryProjectPage({
 
             <div className="mt-12 text-center">
               <Link
-                href="/maita/5th/"
+                href="/maita/5th/#anniversary-top"
                 className="inline-flex items-center text-gray-600 transition-colors duration-200 hover:text-gray-800"
               >
                 <svg
