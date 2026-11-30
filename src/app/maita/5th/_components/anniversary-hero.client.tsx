@@ -30,6 +30,15 @@ function subscribeToMotion(callback: () => void) {
   return () => query.removeEventListener("change", callback);
 }
 
+function shuffleSlideOrder() {
+  const order = heroIllustrations.map((_, index) => index);
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+  }
+  return order;
+}
+
 export function AnniversaryHero() {
   const reduceMotion = useSyncExternalStore(
     subscribeToMotion,
@@ -38,6 +47,7 @@ export function AnniversaryHero() {
   );
   const [inView, setInView] = useState(true);
   const [openingFinished, setOpeningFinished] = useState(false);
+  const [slideOrder, setSlideOrder] = useState<number[] | null>(null);
   const [rotation, setRotation] = useState({
     active: 0,
     previous: null as number | null,
@@ -46,9 +56,17 @@ export function AnniversaryHero() {
   const frameRef = useRef<HTMLDivElement>(null);
   const landingLogoRef = useRef<HTMLImageElement>(null);
   const images = useRef(new Map<number, HTMLImageElement>());
+  const attachFrame = useCallback((frame: HTMLDivElement | null) => {
+    frameRef.current = frame;
+    if (frame) {
+      const order = shuffleSlideOrder();
+      setSlideOrder((current) => current ?? order);
+    }
+  }, []);
   const finishOpening = useCallback(() => setOpeningFinished(true), []);
-  const currentIllustration = heroIllustrations[rotation.active];
-  const preloadNext = !reduceMotion && inView;
+  const currentIllustration =
+    heroIllustrations[slideOrder?.[rotation.active] ?? rotation.active];
+  const preloadNext = slideOrder !== null && !reduceMotion && inView;
   const renderedSlides = new Set([
     ...(rotation.previous === null ? [] : [rotation.previous]),
     rotation.active,
@@ -113,16 +131,17 @@ export function AnniversaryHero() {
         aria-label="5周年のメインビジュアル"
         aria-roledescription="カルーセル"
       >
-        <div ref={frameRef} className={styles.showcaseFrame} data-header-art>
+        <div ref={attachFrame} className={styles.showcaseFrame} data-header-art>
           {Array.from(renderedSlides, (index) => {
-            const image = heroIllustrations[index];
+            const imageIndex = slideOrder?.[index] ?? index;
+            const image = heroIllustrations[imageIndex];
             const isActive = rotation.active === index;
             return (
               <div
                 key={image.id}
                 className={styles.slide}
                 data-active={isActive}
-                data-cover={index === 0}
+                data-cover={imageIndex === 0}
                 data-portrait={image.width < image.height}
                 style={
                   {
