@@ -288,29 +288,6 @@
   font-weight: 300;
 }
 
-.rotationToggle {
-  position: absolute;
-  right: 1rem;
-  bottom: 0.75rem;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.rotationToggle:focus-visible {
-  width: auto;
-  height: auto;
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  clip-path: none;
-  background: white;
-  color: var(--purple);
-  cursor: pointer;
-  pointer-events: auto;
-}
-
 .heroIntro {
   position: relative;
   z-index: 3;
