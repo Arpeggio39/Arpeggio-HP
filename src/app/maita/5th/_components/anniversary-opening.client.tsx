@@ -21,7 +21,7 @@ export function AnniversaryOpening({
 }: OpeningProps) {
   const openingRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
-  const movingLogoRef = useRef<HTMLImageElement>(null);
+  const movingLogoRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const opening = openingRef.current;
@@ -63,8 +63,10 @@ export function AnniversaryOpening({
         return;
       }
 
-      opening.style.setProperty("--opening-x", `${end.left - start.left}px`);
-      opening.style.setProperty("--opening-y", `${end.top - start.top}px`);
+      const x = end.left + end.width / 2 - (start.left + start.width / 2);
+      const y = end.top + end.height / 2 - (start.top + start.height / 2);
+      opening.style.setProperty("--opening-x", `${x}px`);
+      opening.style.setProperty("--opening-y", `${y}px`);
       opening.style.setProperty(
         "--opening-scale",
         String(end.width / start.width),
@@ -101,7 +103,7 @@ export function AnniversaryOpening({
         '[data-active="true"] img',
       );
       void Promise.allSettled([
-        movingLogo.decode?.(),
+        movingLogo.querySelector("img")?.decode?.(),
         artwork?.decode?.(),
         ...movingLogo.getAnimations().map((animation) => animation.finished),
       ]).then(begin);
@@ -128,14 +130,9 @@ export function AnniversaryOpening({
     <div ref={openingRef} className={styles.opening} aria-hidden="true">
       <div ref={glassRef} className={styles.openingGlass} />
       <div className={styles.openingWhite} />
-      <Image
-        ref={movingLogoRef}
-        {...logo}
-        alt=""
-        loading="eager"
-        fetchPriority="high"
-        className={styles.openingLogo}
-      />
+      <div ref={movingLogoRef} className={styles.openingLogo}>
+        <Image {...logo} alt="" loading="eager" fetchPriority="high" />
+      </div>
     </div>
   );
 }
