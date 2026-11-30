@@ -95,13 +95,19 @@ function createPageSampler() {
     );
     const index = (row * SAMPLE_SIZE + column) * 4;
 
-    // The lower part of the hero blends back into the light page background.
+    // The masked edges blend back into the light page background.
     const area = frame.getBoundingClientRect();
-    const fade = Math.max(
-      0,
-      Math.min(1, (y - area.top - area.height * 0.79) / (area.height * 0.21)),
+    const frameStyle = getComputedStyle(frame);
+    const topFade = parseFloat(frameStyle.getPropertyValue("--hero-fade-top"));
+    const bottomFade = parseFloat(
+      frameStyle.getPropertyValue("--hero-fade-bottom"),
     );
-    const coverage = (pixels[index + 3] / 255) * (1 - fade);
+    const position = ((y - area.top) / area.height) * 100;
+    const opacity = Math.max(
+      0,
+      Math.min(1, position / topFade, (100 - position) / (100 - bottomFade)),
+    );
+    const coverage = (pixels[index + 3] / 255) * opacity;
     return (
       luminance(pixels, index) * coverage + LIGHT_BACKGROUND * (1 - coverage)
     );

@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { heroIllustrations } from "@/data/anniversary-illustrations";
 
@@ -113,6 +119,11 @@ export function AnniversaryHero() {
                 data-active={isActive}
                 data-cover={index === 0}
                 data-portrait={image.width < image.height}
+                style={
+                  {
+                    "--hero-image-ratio": image.width / image.height,
+                  } as CSSProperties
+                }
                 aria-hidden={!isActive}
                 role="group"
                 aria-roledescription="スライド"

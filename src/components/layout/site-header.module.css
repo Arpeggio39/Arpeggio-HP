@@ -1,14 +1,12 @@
 .header,
 .menuDialog {
-  --header-top: calc(1rem + env(safe-area-inset-top, 0px));
   --header-width: min(calc(100% - 3rem), 70rem);
-  --header-height: 4rem;
 }
 
 .header {
   position: fixed;
   z-index: 40;
-  inset: var(--header-top) 0 auto;
+  inset: var(--site-header-top) 0 auto;
   display: grid;
   justify-items: center;
   pointer-events: none;
@@ -63,7 +61,7 @@
 
 .inner {
   display: flex;
-  min-height: var(--header-height);
+  min-height: var(--site-header-height);
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -119,7 +117,7 @@
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: var(--header-top) 0 0;
+  padding: var(--site-header-top) 0 0;
   overflow: auto;
   background: transparent;
   overscroll-behavior: contain;
@@ -138,7 +136,7 @@
 .menuPanel {
   --glass-translucent: rgb(250 249 255 / 0.59);
 
-  max-height: calc(100dvh - var(--header-top) - 0.75rem);
+  max-height: calc(100dvh - var(--site-header-top) - 0.75rem);
   overflow: auto;
   border-radius: 1.7rem;
 }
@@ -164,7 +162,6 @@
 @media (max-width: 800px) {
   .header,
   .menuDialog {
-    --header-top: calc(0.75rem + env(safe-area-inset-top, 0px));
     --header-width: calc(100% - 1.5rem);
   }
 }
@@ -183,7 +180,7 @@
 
   @keyframes openMenu {
     from {
-      clip-path: inset(0 0 calc(100% - var(--header-height)) 0 round 2rem);
+      clip-path: inset(0 0 calc(100% - var(--site-header-height)) 0 round 2rem);
     }
     to {
       clip-path: inset(0 round 1.7rem);

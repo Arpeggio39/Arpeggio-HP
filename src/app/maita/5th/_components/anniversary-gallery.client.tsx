@@ -241,16 +241,7 @@ export function AnniversaryGallery() {
           step(event.key === "ArrowLeft" ? -1 : 1);
         }}
       >
-        <div
-          className={styles.viewerComposition}
-          style={
-            selected
-              ? ({
-                  "--image-ratio": selected.width / selected.height,
-                } as CSSProperties)
-              : undefined
-          }
-        >
+        <div className={styles.viewerComposition}>
           <div className={styles.viewerToolbar}>
             <p className={styles.viewerMonth}>
               {selected ? `${selected.month}月` : ""}
@@ -266,57 +257,62 @@ export function AnniversaryGallery() {
             </button>
           </div>
 
+          <button
+            type="button"
+            className={`liquid-glass ${styles.viewerPrevious}`}
+            aria-label="前の作品"
+            onClick={() => step(-1)}
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+
           <div className={styles.viewerStage}>
             {selected && (
-              <div
-                key={selected.id}
-                ref={artwork}
-                className={styles.viewerArtwork}
-                style={{ backgroundImage: `url("${selected.thumbnail}")` }}
+              <figure
+                className={styles.viewerFigure}
+                style={
+                  {
+                    "--image-ratio": selected.width / selected.height,
+                  } as CSSProperties
+                }
               >
-                <Image
-                  src={selected.src}
-                  alt={selected.alt}
-                  width={selected.width}
-                  height={selected.height}
-                  loading="eager"
-                  className={styles.viewerImage}
-                />
-              </div>
+                <div
+                  key={selected.id}
+                  ref={artwork}
+                  className={styles.viewerArtwork}
+                  style={{ backgroundImage: `url("${selected.thumbnail}")` }}
+                >
+                  <Image
+                    src={selected.src}
+                    alt={selected.alt}
+                    width={selected.width}
+                    height={selected.height}
+                    loading="eager"
+                    className={styles.viewerImage}
+                  />
+                </div>
+                {selected.artist && (
+                  <figcaption className={styles.viewerCredit}>
+                    <span className="sr-only">イラスト制作 </span>
+                    <span aria-hidden="true">© </span>
+                    {selected.artist}
+                  </figcaption>
+                )}
+              </figure>
             )}
           </div>
 
-          <div className={`liquid-glass ${styles.viewerNavigation}`}>
-            <button
-              type="button"
-              className="liquid-glass-control"
-              aria-label="前の作品"
-              onClick={() => step(-1)}
-            >
-              <span aria-hidden="true">←</span>
-            </button>
-            <p aria-live="polite" className={styles.viewerCount}>
-              {selection
-                ? `${String(selection.index + 1).padStart(2, "0")} / ${allIllustrations.length}`
-                : ""}
-            </p>
-            <button
-              type="button"
-              className="liquid-glass-control"
-              aria-label="次の作品"
-              onClick={() => step(1)}
-            >
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          {selected?.artist && (
-            <p className={styles.viewerCredit}>
-              <span className="sr-only">イラスト制作 </span>
-              <span aria-hidden="true">© </span>
-              {selected.artist}
-            </p>
-          )}
+          <button
+            type="button"
+            className={`liquid-glass ${styles.viewerNext}`}
+            aria-label="次の作品"
+            onClick={() => step(1)}
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+          <p className="sr-only" role="status">
+            {selected ? `${selected.month}月。 ${selected.alt}` : ""}
+          </p>
         </div>
       </dialog>
     </section>
