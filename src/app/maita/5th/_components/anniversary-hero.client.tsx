@@ -36,8 +36,6 @@ export function AnniversaryHero() {
     () => window.matchMedia(MOTION_QUERY).matches,
     () => false,
   );
-  const [playingOverride, setPlayingOverride] = useState<boolean | null>(null);
-  const [hovering, setHovering] = useState(false);
   const [inView, setInView] = useState(true);
   const [openingFinished, setOpeningFinished] = useState(false);
   const [rotation, setRotation] = useState({
@@ -48,10 +46,9 @@ export function AnniversaryHero() {
   const frameRef = useRef<HTMLDivElement>(null);
   const landingLogoRef = useRef<HTMLImageElement>(null);
   const images = useRef(new Map<number, HTMLImageElement>());
-  const playing = playingOverride ?? !reduceMotion;
   const finishOpening = useCallback(() => setOpeningFinished(true), []);
   const currentIllustration = heroIllustrations[rotation.active];
-  const preloadNext = playing && inView;
+  const preloadNext = !reduceMotion && inView;
   const renderedSlides = new Set([
     ...(rotation.previous === null ? [] : [rotation.previous]),
     rotation.active,
@@ -77,7 +74,7 @@ export function AnniversaryHero() {
   }, []);
 
   useEffect(() => {
-    if (!openingFinished || !preloadNext || hovering) return;
+    if (!openingFinished || !preloadNext) return;
 
     const { active, next } = rotation;
     const following = (next + 1) % slideCount;
@@ -107,7 +104,7 @@ export function AnniversaryHero() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [openingFinished, preloadNext, hovering, rotation]);
+  }, [openingFinished, preloadNext, rotation]);
 
   return (
     <div className={styles.hero}>
@@ -115,8 +112,6 @@ export function AnniversaryHero() {
         className={styles.showcase}
         aria-label="5周年のメインビジュアル"
         aria-roledescription="カルーセル"
-        onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
       >
         <div ref={frameRef} className={styles.showcaseFrame} data-header-art>
           {Array.from(renderedSlides, (index) => {
@@ -186,13 +181,6 @@ export function AnniversaryHero() {
             GALLERY <span aria-hidden="true">↓</span>
           </a>
         </nav>
-        <button
-          className={styles.rotationToggle}
-          type="button"
-          onClick={() => setPlayingOverride(!playing)}
-        >
-          {playing ? "自動切り替えを一時停止" : "自動切り替えを再開"}
-        </button>
       </div>
       <AnniversaryOpening
         logo={anniversaryLogo}
