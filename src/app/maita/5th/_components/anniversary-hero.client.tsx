@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -15,7 +16,7 @@ import { AnniversaryOpening } from "./anniversary-opening.client";
 import styles from "./anniversary.module.css";
 
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const SLIDE_DURATION = 6500;
+const SLIDE_DURATION = 2000;
 const anniversaryLogo = {
   src: "/images/maita/anniversary/header.webp",
   width: 1500,
@@ -38,6 +39,7 @@ export function AnniversaryHero() {
   const [playingOverride, setPlayingOverride] = useState<boolean | null>(null);
   const [hovering, setHovering] = useState(false);
   const [inView, setInView] = useState(true);
+  const [openingFinished, setOpeningFinished] = useState(false);
   const [rotation, setRotation] = useState({
     active: 0,
     previous: null as number | null,
@@ -47,6 +49,7 @@ export function AnniversaryHero() {
   const landingLogoRef = useRef<HTMLImageElement>(null);
   const images = useRef(new Map<number, HTMLImageElement>());
   const playing = playingOverride ?? !reduceMotion;
+  const finishOpening = useCallback(() => setOpeningFinished(true), []);
   const currentIllustration = heroIllustrations[rotation.active];
   const preloadNext = playing && inView;
   const renderedSlides = new Set([
@@ -74,7 +77,7 @@ export function AnniversaryHero() {
   }, []);
 
   useEffect(() => {
-    if (!preloadNext || hovering) return;
+    if (!openingFinished || !preloadNext || hovering) return;
 
     const { active, next } = rotation;
     const following = (next + 1) % slideCount;
@@ -104,7 +107,7 @@ export function AnniversaryHero() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [preloadNext, hovering, rotation]);
+  }, [openingFinished, preloadNext, hovering, rotation]);
 
   return (
     <div className={styles.hero}>
@@ -195,6 +198,7 @@ export function AnniversaryHero() {
         logo={anniversaryLogo}
         landingRef={landingLogoRef}
         artworkRef={frameRef}
+        onFinish={finishOpening}
       />
     </div>
   );

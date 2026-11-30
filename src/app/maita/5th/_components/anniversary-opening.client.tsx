@@ -9,6 +9,7 @@ type OpeningProps = {
   logo: Readonly<{ src: string; width: number; height: number }>;
   landingRef: RefObject<HTMLImageElement | null>;
   artworkRef: RefObject<HTMLDivElement | null>;
+  onFinish: () => void;
 };
 
 const MAX_IMAGE_WAIT = 650;
@@ -18,6 +19,7 @@ export function AnniversaryOpening({
   logo,
   landingRef,
   artworkRef,
+  onFinish,
 }: OpeningProps) {
   const openingRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
@@ -33,6 +35,7 @@ export function AnniversaryOpening({
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) {
       opening.hidden = true;
+      onFinish();
       return;
     }
 
@@ -40,12 +43,17 @@ export function AnniversaryOpening({
     const listeners = new AbortController();
     const { signal } = listeners;
 
-    const finish = () => {
+    const cleanup = () => {
       window.cancelAnimationFrame(startFrame);
       window.clearTimeout(waitTimer);
       listeners.abort();
       opening.hidden = true;
       delete opening.dataset.phase;
+    };
+
+    const finish = () => {
+      cleanup();
+      onFinish();
     };
 
     const begin = () => {
@@ -110,6 +118,13 @@ export function AnniversaryOpening({
     });
     const waitTimer = window.setTimeout(begin, MAX_IMAGE_WAIT);
 
+    opening.addEventListener(
+      "animationend",
+      (event) => {
+        if (event.target === opening) finish();
+      },
+      { signal },
+    );
     glass.addEventListener("animationend", finish, { signal, once: true });
     window.addEventListener("resize", finish, { signal });
     window.addEventListener(
@@ -123,8 +138,8 @@ export function AnniversaryOpening({
     document.addEventListener("keydown", finish, { signal });
     reducedMotion.addEventListener("change", finish, { signal });
 
-    return finish;
-  }, [artworkRef, landingRef]);
+    return cleanup;
+  }, [artworkRef, landingRef, onFinish]);
 
   return (
     <div ref={openingRef} className={styles.opening} aria-hidden="true">
