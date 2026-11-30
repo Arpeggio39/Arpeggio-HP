@@ -3,11 +3,19 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --site-header-top: calc(1rem + env(safe-area-inset-top, 0px));
+  --site-header-height: 4rem;
   --font-sans-jp:
     "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "YuGothic",
     "Meiryo", sans-serif;
   --font-system-mono:
     "SFMono-Regular", "SF Mono", "Consolas", "Liberation Mono", monospace;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --site-header-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  }
 }
 
 @theme inline {
