@@ -68,9 +68,15 @@
   .openingLogo {
     position: relative;
     width: min(89vw, 62rem, 230svh);
-    height: auto;
-    transform-origin: top left;
+    translate: 0 0;
+    scale: 1;
+    transform-origin: center;
     animation: fadeOpeningLogo var(--opening-logo-fade) ease-out both;
+  }
+
+  .openingLogo img {
+    width: 100%;
+    height: auto;
   }
 
   .opening[data-phase="moving"] .openingLogo {
@@ -104,11 +110,12 @@
   @keyframes moveOpeningLogo {
     0%,
     17% {
-      transform: none;
+      translate: 0 0;
+      scale: 1;
     }
     to {
-      transform: translate(var(--opening-x), var(--opening-y))
-        scale(var(--opening-scale));
+      translate: var(--opening-x) var(--opening-y);
+      scale: var(--opening-scale);
     }
   }
 
@@ -321,7 +328,7 @@
 }
 
 .heroTitle,
-.openingLogo {
+.openingLogo img {
   filter: drop-shadow(0 4px 12px #fff) drop-shadow(0 4px 24px #fff);
 }
 
