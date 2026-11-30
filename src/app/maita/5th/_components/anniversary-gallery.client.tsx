@@ -163,7 +163,6 @@ export function AnniversaryGallery() {
       <div className={styles.sectionInner}>
         <div className={styles.sectionHeading}>
           <h2>Gallery</h2>
-          <p>お祝いイラスト</p>
         </div>
 
         <nav aria-label="イラストの月別一覧" className={styles.monthNav}>
