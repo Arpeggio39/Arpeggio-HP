@@ -16,6 +16,22 @@ function luminance(pixels: Uint8ClampedArray, index = 0) {
   );
 }
 
+function grayChannel(light: number) {
+  return (
+    255 *
+    (light <= 0.0031308 ? 12.92 * light : 1.055 * light ** (1 / 2.4) - 0.055)
+  );
+}
+
+function compositeGray(gray: number, fill: Uint8ClampedArray | null) {
+  if (!fill) return gray;
+  const alpha = fill[3] / 255;
+  const channels = fill
+    .subarray(0, 3)
+    .map((channel) => channel * alpha + gray * (1 - alpha));
+  return grayChannel(luminance(channels));
+}
+
 function canvasContext(size: number) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -25,23 +41,23 @@ function canvasContext(size: number) {
 function createPageSampler() {
   const colorContext = canvasContext(1);
   const artContext = canvasContext(SAMPLE_SIZE);
-  const colors = new Map<string, number | null>();
+  const colors = new Map<string, Uint8ClampedArray>();
   const artworkPixels = new WeakMap<
     HTMLImageElement,
     Uint8ClampedArray | null
   >();
 
-  function backgroundLuminance(color: string) {
+  function backgroundPixels(color: string) {
     if (!colorContext || color === "rgba(0, 0, 0, 0)") return null;
-    if (colors.has(color)) return colors.get(color) ?? null;
+    const cached = colors.get(color);
+    if (cached) return cached;
 
     colorContext.clearRect(0, 0, 1, 1);
     colorContext.fillStyle = color;
     colorContext.fillRect(0, 0, 1, 1);
     const { data } = colorContext.getImageData(0, 0, 1, 1);
-    const value = data[3] >= 230 ? luminance(data) : null;
-    colors.set(color, value);
-    return value;
+    colors.set(color, data);
+    return data;
   }
 
   function sampleArtwork(frame: Element, x: number, y: number) {
@@ -113,7 +129,7 @@ function createPageSampler() {
     );
   }
 
-  return (main: Element, x: number, y: number) => {
+  function samplePage(main: Element, x: number, y: number) {
     let element =
       document.elementsFromPoint(x, y).find((item) => main.contains(item)) ??
       document.body;
@@ -124,25 +140,31 @@ function createPageSampler() {
     }
 
     while (element) {
-      const sampled = backgroundLuminance(
+      const sampled = backgroundPixels(
         getComputedStyle(element).backgroundColor,
       );
-      if (sampled !== null) return sampled;
+      if (sampled && sampled[3] >= 230) return luminance(sampled);
       if (!element.parentElement) break;
       element = element.parentElement;
     }
 
     return LIGHT_BACKGROUND;
-  };
+  }
+
+  return { samplePage, backgroundPixels };
 }
 
 export function watchHeaderBackdrop(
   surface: HTMLElement,
   setDark: (dark: boolean) => void,
+  adaptiveText = false,
 ) {
   const main = document.getElementById("main-content") ?? document.body;
 
-  const sample = createPageSampler();
+  const { samplePage, backgroundPixels } = createPageSampler();
+  const controls = adaptiveText
+    ? Array.from(surface.querySelectorAll<HTMLElement>("[data-header-ink]"))
+    : [];
   let scheduled = 0;
 
   function update() {
@@ -153,10 +175,42 @@ export function watchHeaderBackdrop(
     const average =
       points.reduce(
         (sum, fraction) =>
-          sum + sample(main, rect.left + rect.width * fraction, y),
+          sum + samplePage(main, rect.left + rect.width * fraction, y),
         0,
       ) / points.length;
     setDark(average < CONTRAST_CROSSOVER);
+
+    if (!controls.length) return;
+    const glassFill = backgroundPixels(
+      getComputedStyle(surface).backgroundColor,
+    );
+    for (const control of controls) {
+      const bounds = control.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) continue;
+      const fill = backgroundPixels(getComputedStyle(control).backgroundColor);
+      const textY = bounds.top + bounds.height / 2;
+      const localLight =
+        [0.25, 0.5, 0.75].reduce((sum, fraction) => {
+          const light = samplePage(
+            main,
+            bounds.left + bounds.width * fraction,
+            textY,
+          );
+          return (
+            sum +
+            linearChannel(
+              compositeGray(compositeGray(grayChannel(light), glassFill), fill),
+            )
+          );
+        }, 0) / 3;
+      const gray = Math.round(grayChannel(localLight));
+      control.style.setProperty(
+        "--header-ink-background",
+        `rgb(${gray} ${gray} ${gray})`,
+      );
+      control.dataset.headerInk =
+        localLight < CONTRAST_CROSSOVER ? "light" : "dark";
+    }
   }
 
   function schedule() {
@@ -175,6 +229,15 @@ export function watchHeaderBackdrop(
   }
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
+  const surfaceObserver = adaptiveText ? new MutationObserver(schedule) : null;
+  surfaceObserver?.observe(surface, {
+    attributes: true,
+    attributeFilter: ["data-dark"],
+  });
+  if (adaptiveText) {
+    surface.addEventListener("pointerover", schedule);
+    surface.addEventListener("pointerout", schedule);
+  }
   update();
 
   return () => {
@@ -183,5 +246,8 @@ export function watchHeaderBackdrop(
     window.removeEventListener("resize", schedule);
     art?.removeEventListener("load", schedule, true);
     observer?.disconnect();
+    surfaceObserver?.disconnect();
+    surface.removeEventListener("pointerover", schedule);
+    surface.removeEventListener("pointerout", schedule);
   };
 }
