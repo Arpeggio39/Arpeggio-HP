@@ -4,20 +4,13 @@ import { Glass } from "glisse";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { siteNavigation, type NavigationLink } from "@/data/navigation";
 
 import { watchHeaderBackdrop } from "./site-header-contrast";
 import styles from "./site-header.module.css";
-
-const subscribeToBrowser = () => () => {};
-const useCssGlassOnServer = () => true;
-
-function usesWebKitGlass() {
-  const agent = navigator.userAgent;
-  return /AppleWebKit\//.test(agent) && !/Chrom(?:e|ium)\//.test(agent);
-}
+import { useHeaderGlisse } from "./use-header-glisse";
 
 type NavigationItemProps = Readonly<{
   item: NavigationLink;
@@ -121,19 +114,15 @@ function CloseIcon() {
 }
 
 export function SiteHeader({
-  useGlisse = false,
+  useGlisse = true,
 }: Readonly<{ useGlisse?: boolean }>) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const menuDialogRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [darkBackdrop, setDarkBackdrop] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const useCssGlass = useSyncExternalStore(
-    subscribeToBrowser,
-    usesWebKitGlass,
-    useCssGlassOnServer,
-  );
-  const renderGlisse = useGlisse && !useCssGlass;
+  const browserGlisse = useHeaderGlisse();
+  const renderGlisse = useGlisse && browserGlisse;
   const darkGlass = darkBackdrop && !useGlisse;
   const glassClass = darkGlass
     ? "liquid-glass liquid-glass-dark"
