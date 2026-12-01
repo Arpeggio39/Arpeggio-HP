@@ -1,5 +1,3 @@
-import "glisse/styles.css";
-
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +18,7 @@ export const metadata: Metadata = {
 export default function FifthAnniversaryPage() {
   return (
     <div id="anniversary-top" className={styles.page}>
-      <SiteHeader useGlisse />
+      <SiteHeader />
 
       <main id="main-content">
         <AnniversaryHero />
