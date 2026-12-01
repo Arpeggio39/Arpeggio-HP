@@ -70,16 +70,6 @@
   color: var(--glass-ink);
 }
 
-.surface.glisseSurface[data-dark="true"] {
-  --glass-solid: #222225;
-  --lg-glass: rgb(24 24 27 / 0.34);
-  --lg-rim-shine: 0.32;
-  --lg-edge: rgb(255 255 255 / 0.2);
-  --lg-drop: rgb(0 0 0 / 0.24);
-  --header-current: rgb(255 255 255 / 0.19);
-  --header-edge: rgb(255 255 255 / 0.28);
-}
-
 .glisseSurface [data-header-ink="dark"] {
   color: #000;
 }

@@ -120,7 +120,8 @@ export function SiteHeader({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [darkBackdrop, setDarkBackdrop] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const glassClass = darkBackdrop
+  const darkGlass = darkBackdrop && !useGlisse;
+  const glassClass = darkGlass
     ? "liquid-glass liquid-glass-dark"
     : "liquid-glass";
   const Surface = useGlisse ? Glass : "div";
@@ -171,7 +172,7 @@ export function SiteHeader({
         <Surface
           ref={surfaceRef}
           className={`${styles.surface} ${useGlisse ? styles.glisseSurface : glassClass}`}
-          data-dark={darkBackdrop}
+          data-dark={darkGlass}
         >
           <div className={styles.inner}>
             <BrandLink />
@@ -218,7 +219,7 @@ export function SiteHeader({
       >
         <div
           className={`${glassClass} ${styles.menuPanel}`}
-          data-dark={darkBackdrop}
+          data-dark={darkGlass}
         >
           <div className={styles.inner}>
             <BrandLink onNavigate={closeMenu} />

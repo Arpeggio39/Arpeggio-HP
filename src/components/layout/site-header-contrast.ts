@@ -169,18 +169,20 @@ export function watchHeaderBackdrop(
 
   function update() {
     scheduled = 0;
-    const rect = surface.getBoundingClientRect();
-    const y = rect.top + rect.height / 2;
-    const points = [0.22, 0.59, 0.83];
-    const average =
-      points.reduce(
-        (sum, fraction) =>
-          sum + samplePage(main, rect.left + rect.width * fraction, y),
-        0,
-      ) / points.length;
-    setDark(average < CONTRAST_CROSSOVER);
+    if (!adaptiveText) {
+      const rect = surface.getBoundingClientRect();
+      const y = rect.top + rect.height / 2;
+      const points = [0.22, 0.59, 0.83];
+      const average =
+        points.reduce(
+          (sum, fraction) =>
+            sum + samplePage(main, rect.left + rect.width * fraction, y),
+          0,
+        ) / points.length;
+      setDark(average < CONTRAST_CROSSOVER);
+      return;
+    }
 
-    if (!controls.length) return;
     const glassFill = backgroundPixels(
       getComputedStyle(surface).backgroundColor,
     );
@@ -229,11 +231,6 @@ export function watchHeaderBackdrop(
   }
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
-  const surfaceObserver = adaptiveText ? new MutationObserver(schedule) : null;
-  surfaceObserver?.observe(surface, {
-    attributes: true,
-    attributeFilter: ["data-dark"],
-  });
   if (adaptiveText) {
     surface.addEventListener("pointerover", schedule);
     surface.addEventListener("pointerout", schedule);
@@ -246,7 +243,6 @@ export function watchHeaderBackdrop(
     window.removeEventListener("resize", schedule);
     art?.removeEventListener("load", schedule, true);
     observer?.disconnect();
-    surfaceObserver?.disconnect();
     surface.removeEventListener("pointerover", schedule);
     surface.removeEventListener("pointerout", schedule);
   };
