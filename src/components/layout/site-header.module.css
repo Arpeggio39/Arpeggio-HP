@@ -70,6 +70,14 @@
   color: var(--glass-ink);
 }
 
+.surface.glisseSurface[data-drawn] {
+  background-image: none;
+}
+
+.glisseSurface > :global(.lg-drawn) > canvas {
+  opacity: 0.42;
+}
+
 .glisseSurface [data-header-ink="dark"] {
   color: #000;
 }
