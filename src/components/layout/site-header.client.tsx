@@ -1,5 +1,6 @@
 "use client";
 
+import { Glass } from "glisse";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,6 +25,7 @@ function NavigationItem({ item, pathname, onNavigate }: NavigationItemProps) {
         target="_blank"
         rel="noopener noreferrer"
         className={styles.navLink}
+        data-header-ink=""
         onClick={onNavigate}
       >
         {item.label}
@@ -43,6 +45,7 @@ function NavigationItem({ item, pathname, onNavigate }: NavigationItemProps) {
       href={item.href}
       aria-current={current}
       className={styles.navLink}
+      data-header-ink=""
       onClick={onNavigate}
     >
       {item.label}
@@ -64,7 +67,9 @@ function BrandLink({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
         height={32}
         className={styles.brandMark}
       />
-      <span className="text-lg font-light tracking-widest">Arpeggio</span>
+      <span className="text-lg font-light tracking-widest" data-header-ink="">
+        Arpeggio
+      </span>
     </Link>
   );
 }
@@ -107,21 +112,25 @@ function CloseIcon() {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  useGlisse = false,
+}: Readonly<{ useGlisse?: boolean }>) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const menuDialogRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [darkBackdrop, setDarkBackdrop] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const glassClass = darkBackdrop
+  const darkGlass = darkBackdrop && !useGlisse;
+  const glassClass = darkGlass
     ? "liquid-glass liquid-glass-dark"
     : "liquid-glass";
+  const Surface = useGlisse ? Glass : "div";
 
   useEffect(() => {
     const surface = surfaceRef.current;
     if (surface && !isMenuOpen)
-      return watchHeaderBackdrop(surface, setDarkBackdrop);
-  }, [pathname, isMenuOpen]);
+      return watchHeaderBackdrop(surface, setDarkBackdrop, useGlisse);
+  }, [pathname, isMenuOpen, useGlisse]);
 
   useEffect(() => {
     const dialog = menuDialogRef.current;
@@ -160,10 +169,10 @@ export function SiteHeader() {
   return (
     <>
       <header className={styles.header} data-menu-open={isMenuOpen}>
-        <div
+        <Surface
           ref={surfaceRef}
-          className={`${glassClass} ${styles.surface}`}
-          data-dark={darkBackdrop}
+          className={`${styles.surface} ${useGlisse ? styles.glisseSurface : glassClass}`}
+          data-dark={darkGlass}
         >
           <div className={styles.inner}>
             <BrandLink />
@@ -185,6 +194,7 @@ export function SiteHeader() {
               type="button"
               onClick={openMenu}
               className={styles.toggle}
+              data-header-ink=""
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation-dialog"
               aria-label="メニューを開く"
@@ -192,7 +202,7 @@ export function SiteHeader() {
               <MenuIcon />
             </button>
           </div>
-        </div>
+        </Surface>
       </header>
 
       <dialog
@@ -209,7 +219,7 @@ export function SiteHeader() {
       >
         <div
           className={`${glassClass} ${styles.menuPanel}`}
-          data-dark={darkBackdrop}
+          data-dark={darkGlass}
         >
           <div className={styles.inner}>
             <BrandLink onNavigate={closeMenu} />

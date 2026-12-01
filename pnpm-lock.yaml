@@ -211,6 +211,9 @@ overrides:
 importers:
   .:
     dependencies:
+      glisse:
+        specifier: 1.0.0
+        version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.7)(@types/node@26.6.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2315,6 +2318,15 @@ packages:
       {
         integrity: sha512-++QEw4DIY7WGoukz+/+A/8dGYPT9l9yIadnmSgZ8Rjr3YVSVDipQSO9CdnJo9ePqFqUUqh+wk9uIaoiAwsiPkA==,
       }
+
+  glisse@1.0.0:
+    resolution:
+      {
+        integrity: sha512-Hxvw6En/cc00JOJ51M8sIvCZlt6bKP/c5oTLCRooVPNJ54CDscK/+yk2tMgDuIQYe0giiGORKWRxdekvvt8bEQ==,
+      }
+    peerDependencies:
+      react: ">=18"
+      react-dom: ">=18"
 
   glob-parent@5.1.2:
     resolution:
@@ -5043,6 +5055,11 @@ snapshots:
   get-tsconfig@4.14.3:
     dependencies:
       resolve-pkg-maps: 1.0.0
+
+  glisse@1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   glob-parent@5.1.2:
     dependencies:

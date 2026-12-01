@@ -7,3 +7,5 @@ overrides:
 
 ignoreScripts: true
 minimumReleaseAge: 2880
+minimumReleaseAgeExclude:
+  - glisse@1.0.0
