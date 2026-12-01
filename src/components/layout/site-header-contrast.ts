@@ -158,17 +158,20 @@ function createPageSampler() {
 export function watchHeaderBackdrop(
   surface: HTMLElement,
   setDark: (dark: boolean) => void,
-  useGlisse = false,
+  {
+    adaptiveText,
+    renderGlisse,
+  }: { adaptiveText: boolean; renderGlisse: boolean },
 ) {
   const main = document.getElementById("main-content") ?? document.body;
   const art = main.querySelector(ARTWORK_SELECTOR);
   // Glisse can refract the live page in Chromium. Its other renderers need
   // a marked source that contains the entire glass surface.
   const glisseBackdrop =
-    useGlisse && !/Chrom(?:e|ium)\//.test(navigator.userAgent) ? art : null;
+    renderGlisse && !/Chrom(?:e|ium)\//.test(navigator.userAgent) ? art : null;
 
   const { samplePage, backgroundPixels } = createPageSampler();
-  const controls = useGlisse
+  const controls = adaptiveText
     ? Array.from(surface.querySelectorAll<HTMLElement>("[data-header-ink]"))
     : [];
   let scheduled = 0;
@@ -187,7 +190,7 @@ export function watchHeaderBackdrop(
       );
     }
 
-    if (!useGlisse) {
+    if (!adaptiveText) {
       const rect = surface.getBoundingClientRect();
       const y = rect.top + rect.height / 2;
       const points = [0.22, 0.59, 0.83];
@@ -248,7 +251,7 @@ export function watchHeaderBackdrop(
   }
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
-  if (useGlisse) {
+  if (adaptiveText) {
     surface.addEventListener("pointerover", schedule);
     surface.addEventListener("pointerout", schedule);
   }

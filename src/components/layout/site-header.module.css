@@ -78,30 +78,32 @@
   opacity: 0.42;
 }
 
-.glisseSurface [data-header-ink="dark"] {
+.surface[data-adaptive-text] [data-header-ink="dark"] {
   color: #000;
 }
 
-.glisseSurface [data-header-ink="light"] {
+.surface[data-adaptive-text] [data-header-ink="light"] {
   color: #fff;
 }
 
 @supports (color: contrast-color(white)) {
-  .glisseSurface [data-header-ink] {
-    color: contrast-color(var(--header-ink-background, var(--glass-solid)));
+  .surface[data-adaptive-text] [data-header-ink] {
+    color: contrast-color(
+      var(--header-ink-background, var(--glass-solid, #fafbfc))
+    );
   }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .surface.glisseSurface {
-    background: var(--glass-solid);
+  .surface[data-adaptive-text] {
+    background: var(--glass-solid, #fafbfc);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 
 @media (forced-colors: active) {
-  .glisseSurface [data-header-ink] {
+  .surface[data-adaptive-text] [data-header-ink] {
     color: CanvasText;
   }
 
@@ -234,7 +236,7 @@
       color 160ms ease;
   }
 
-  .glisseSurface :is(.navLink, .toggle) {
+  .surface[data-adaptive-text] :is(.navLink, .toggle) {
     transition: none;
   }
 

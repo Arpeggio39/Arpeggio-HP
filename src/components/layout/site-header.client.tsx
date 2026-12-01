@@ -4,12 +4,20 @@ import { Glass } from "glisse";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { siteNavigation, type NavigationLink } from "@/data/navigation";
 
 import { watchHeaderBackdrop } from "./site-header-contrast";
 import styles from "./site-header.module.css";
+
+const subscribeToBrowser = () => () => {};
+const useCssGlassOnServer = () => true;
+
+function usesWebKitGlass() {
+  const agent = navigator.userAgent;
+  return /AppleWebKit\//.test(agent) && !/Chrom(?:e|ium)\//.test(agent);
+}
 
 type NavigationItemProps = Readonly<{
   item: NavigationLink;
@@ -120,17 +128,26 @@ export function SiteHeader({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [darkBackdrop, setDarkBackdrop] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const useCssGlass = useSyncExternalStore(
+    subscribeToBrowser,
+    usesWebKitGlass,
+    useCssGlassOnServer,
+  );
+  const renderGlisse = useGlisse && !useCssGlass;
   const darkGlass = darkBackdrop && !useGlisse;
   const glassClass = darkGlass
     ? "liquid-glass liquid-glass-dark"
     : "liquid-glass";
-  const Surface = useGlisse ? Glass : "div";
+  const Surface = renderGlisse ? Glass : "div";
 
   useEffect(() => {
     const surface = surfaceRef.current;
     if (surface && !isMenuOpen)
-      return watchHeaderBackdrop(surface, setDarkBackdrop, useGlisse);
-  }, [pathname, isMenuOpen, useGlisse]);
+      return watchHeaderBackdrop(surface, setDarkBackdrop, {
+        adaptiveText: useGlisse,
+        renderGlisse,
+      });
+  }, [pathname, isMenuOpen, useGlisse, renderGlisse]);
 
   useEffect(() => {
     const dialog = menuDialogRef.current;
@@ -171,7 +188,8 @@ export function SiteHeader({
       <header className={styles.header} data-menu-open={isMenuOpen}>
         <Surface
           ref={surfaceRef}
-          className={`${styles.surface} ${useGlisse ? styles.glisseSurface : glassClass}`}
+          className={`${styles.surface} ${renderGlisse ? styles.glisseSurface : glassClass}`}
+          data-adaptive-text={useGlisse || undefined}
           data-dark={darkGlass}
         >
           <div className={styles.inner}>
