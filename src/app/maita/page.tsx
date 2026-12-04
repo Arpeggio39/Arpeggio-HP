@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header.client";
 
 import { MaitaIntroduction } from "./_components/maita-introduction";
 import { MaitaHero } from "./_components/maita-hero";
+import styles from "./_components/maita.module.css";
 import { VoicebankList } from "./_components/voicebank-list.client";
 
 export const metadata: Metadata = {
@@ -20,6 +23,34 @@ export default function MaitaPage() {
       <main id="main-content">
         <MaitaHero />
         <MaitaIntroduction />
+
+        <section
+          aria-labelledby="maita-anniversary"
+          className={styles.anniversarySection}
+        >
+          <h2 id="maita-anniversary">
+            <Image
+              src="/images/maita/anniversary/header.webp"
+              alt="琵音マイタ 5周年記念"
+              width={1500}
+              height={500}
+              className={styles.anniversaryLogo}
+            />
+          </h2>
+          <Link
+            href="/maita/5th/#anniversary-top"
+            className="liquid-glass-control flex w-fit max-w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-miku-blue to-maita-purple px-4 py-1.5 text-sm font-bold text-white! transition-transform duration-500 hover:scale-105 active:scale-95 md:gap-3 md:px-6 md:text-[1.625rem]"
+          >
+            <Image
+              src="/images/maita/anniversary/icon.webp"
+              alt=""
+              width={56}
+              height={56}
+              className="size-10 shrink-0 md:size-14"
+            />
+            <span>5周年ページはこちら！</span>
+          </Link>
+        </section>
 
         <div className="flex flex-col items-center justify-center bg-gray-100 px-4 py-8 tracking-wider text-black sm:px-7 sm:py-10">
           <VoicebankList />
