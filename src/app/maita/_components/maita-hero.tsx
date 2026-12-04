@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect } from "react";
 
 import styles from "./maita.module.css";
@@ -113,27 +112,6 @@ export function MaitaHero() {
         <p className={`${styles.scrollGuide} absolute bottom-24 text-lg`}>
           ↓下にスクロール↓
         </p>
-      </div>
-
-      <div
-        className={`${styles.anniversaryButton} fixed bottom-4 left-1/2 z-40 -translate-x-1/2`}
-      >
-        <div className="animate-bounce-jitter">
-          <Link
-            href="/maita/5th/#anniversary-top"
-            aria-label="5周年ページを開く"
-            className="liquid-glass-control flex w-72 items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-miku-blue to-maita-purple px-6 py-2 text-xs font-bold text-white! transition-transform duration-500 hover:scale-105 active:scale-95 md:w-auto md:space-x-4 md:px-20 md:text-2xl"
-          >
-            <Image
-              src="/images/maita/anniversary/icon.webp"
-              alt="5周年ロゴ"
-              width={56}
-              height={56}
-              className="size-10 md:size-14"
-            />
-            <span>5周年ページはこちら！</span>
-          </Link>
-        </div>
       </div>
     </section>
   );

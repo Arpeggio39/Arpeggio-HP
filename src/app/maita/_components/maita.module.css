@@ -57,8 +57,7 @@
 }
 
 .logo,
-.voiceName,
-.anniversaryButton {
+.voiceName {
   opacity: 0;
   animation: reveal 500ms ease-out forwards;
 }
@@ -75,10 +74,6 @@
 .voiceName:nth-child(4) {
   animation-delay: 1200ms;
 }
-.anniversaryButton {
-  animation-delay: 1700ms;
-}
-
 .scrollGuide {
   opacity: 0;
   animation:
@@ -93,10 +88,28 @@
 @media (prefers-reduced-motion: reduce) {
   .logo,
   .voiceName,
-  .anniversaryButton,
   .scrollGuide,
   .borderCycle {
     animation: none;
     opacity: 1;
   }
+}
+
+.anniversarySection {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  min-height: clamp(16rem, 28vw, 26rem);
+  padding: clamp(2rem, 6vw, 5rem) 1.25rem;
+  background: linear-gradient(125deg, #def1f0, #fcf5fb 56%, #efe0f4);
+}
+
+.anniversarySection h2 {
+  width: min(100%, 32rem);
+}
+
+.anniversaryLogo {
+  width: 100%;
+  height: auto;
 }
