@@ -2,31 +2,39 @@ const SAMPLE_SIZE = 32;
 const ARTWORK_SELECTOR = "[data-header-art]";
 const GLISSE_BACKDROP = "data-glisse-backdrop";
 const LIGHT_BACKGROUND = 0.97;
-const CONTRAST_CROSSOVER = Math.sqrt(0.05 * 1.05) - 0.05;
+export const CONTRAST_CROSSOVER = Math.sqrt(0.05 * 1.05) - 0.05;
 
-function linearChannel(channel: number) {
+export function prefersDarkHeaderInk(averageLight: number) {
+  return averageLight < CONTRAST_CROSSOVER;
+}
+
+export function linearChannel(channel: number) {
   const value = channel / 255;
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
-function luminance(pixels: Uint8ClampedArray, index = 0) {
+function channel(pixels: Uint8ClampedArray, index: number) {
+  return pixels[index] ?? 0;
+}
+
+export function luminance(pixels: Uint8ClampedArray, index = 0) {
   return (
-    0.2126 * linearChannel(pixels[index]) +
-    0.7152 * linearChannel(pixels[index + 1]) +
-    0.0722 * linearChannel(pixels[index + 2])
+    0.2126 * linearChannel(channel(pixels, index)) +
+    0.7152 * linearChannel(channel(pixels, index + 1)) +
+    0.0722 * linearChannel(channel(pixels, index + 2))
   );
 }
 
-function grayChannel(light: number) {
+export function grayChannel(light: number) {
   return (
     255 *
     (light <= 0.0031308 ? 12.92 * light : 1.055 * light ** (1 / 2.4) - 0.055)
   );
 }
 
-function compositeGray(gray: number, fill: Uint8ClampedArray | null) {
+export function compositeGray(gray: number, fill: Uint8ClampedArray | null) {
   if (!fill) return gray;
-  const alpha = fill[3] / 255;
+  const alpha = channel(fill, 3) / 255;
   const channels = fill
     .subarray(0, 3)
     .map((channel) => channel * alpha + gray * (1 - alpha));
@@ -93,7 +101,9 @@ function createPageSampler() {
     );
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
-    const [left, top] = objectPosition.split(" ").map(Number.parseFloat);
+    const positions = objectPosition.split(" ").map(Number.parseFloat);
+    const left = positions[0] ?? Number.NaN;
+    const top = positions[1] ?? Number.NaN;
     const photoLeft = bounds.left + (bounds.width - width) * (left / 100);
     const photoTop = bounds.top + (bounds.height - height) * (top / 100);
     const column = Math.max(
@@ -124,7 +134,7 @@ function createPageSampler() {
       0,
       Math.min(1, position / topFade, (100 - position) / (100 - bottomFade)),
     );
-    const coverage = (pixels[index + 3] / 255) * opacity;
+    const coverage = (channel(pixels, index + 3) / 255) * opacity;
     return (
       luminance(pixels, index) * coverage + LIGHT_BACKGROUND * (1 - coverage)
     );
@@ -144,7 +154,7 @@ function createPageSampler() {
       const sampled = backgroundPixels(
         getComputedStyle(element).backgroundColor,
       );
-      if (sampled && sampled[3] >= 230) return luminance(sampled);
+      if (sampled && channel(sampled, 3) >= 230) return luminance(sampled);
       if (!element.parentElement) break;
       element = element.parentElement;
     }
@@ -200,7 +210,7 @@ export function watchHeaderBackdrop(
             sum + samplePage(main, rect.left + rect.width * fraction, y),
           0,
         ) / points.length;
-      setDark(average < CONTRAST_CROSSOVER);
+      setDark(prefersDarkHeaderInk(average));
       return;
     }
 
@@ -231,8 +241,9 @@ export function watchHeaderBackdrop(
         "--header-ink-background",
         `rgb(${gray} ${gray} ${gray})`,
       );
-      control.dataset.headerInk =
-        localLight < CONTRAST_CROSSOVER ? "light" : "dark";
+      control.dataset.headerInk = prefersDarkHeaderInk(localLight)
+        ? "light"
+        : "dark";
     }
   }
 

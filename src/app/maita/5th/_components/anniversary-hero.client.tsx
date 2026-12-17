@@ -34,7 +34,11 @@ function shuffleSlideOrder() {
   const order = heroIllustrations.map((_, index) => index);
   for (let index = order.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
-    [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+    const current = order[index];
+    const swapped = order[swapIndex];
+    if (current === undefined || swapped === undefined) continue;
+    order[index] = swapped;
+    order[swapIndex] = current;
   }
   return order;
 }
@@ -79,7 +83,9 @@ export function AnniversaryHero() {
 
     let intersects = true;
     const syncVisibility = () => setInView(intersects && !document.hidden);
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
       intersects = entry.isIntersecting;
       syncVisibility();
     });
@@ -135,6 +141,7 @@ export function AnniversaryHero() {
           {Array.from(renderedSlides, (index) => {
             const imageIndex = slideOrder?.[index] ?? index;
             const image = heroIllustrations[imageIndex];
+            if (!image) return null;
             const isActive = rotation.active === index;
             return (
               <div
@@ -174,7 +181,7 @@ export function AnniversaryHero() {
             );
           })}
         </div>
-        {currentIllustration.artist && (
+        {currentIllustration?.artist && (
           <p key={currentIllustration.id} className={styles.heroCredit}>
             <span className="sr-only">イラスト制作 </span>
             <span aria-hidden="true">© </span>

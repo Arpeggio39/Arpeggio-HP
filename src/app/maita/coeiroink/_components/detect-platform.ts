@@ -1,19 +1,35 @@
 export type DetectedPlatform = "windows" | "mac" | "unknown";
 
+export type PlatformSource = {
+  userAgent?: string;
+  platform?: string;
+  userAgentData?: { platform?: string };
+};
+
 type NavigatorWithUserAgentData = Navigator & {
   userAgentData?: { platform?: string };
 };
 
-export function getDetectedPlatform(): DetectedPlatform {
+function platformSourceFromNavigator(): PlatformSource | undefined {
   if (typeof navigator === "undefined") {
+    return undefined;
+  }
+
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    userAgentData: (navigator as NavigatorWithUserAgentData).userAgentData,
+  };
+}
+
+export function getDetectedPlatform(source?: PlatformSource): DetectedPlatform {
+  const resolved = source ?? platformSourceFromNavigator();
+  if (!resolved) {
     return "unknown";
   }
 
-  const userAgent = navigator.userAgent;
-  const platform =
-    (navigator as NavigatorWithUserAgentData).userAgentData?.platform ??
-    navigator.platform ??
-    "";
+  const userAgent = resolved.userAgent ?? "";
+  const platform = resolved.userAgentData?.platform ?? resolved.platform ?? "";
 
   if (
     platform === "Windows" ||
