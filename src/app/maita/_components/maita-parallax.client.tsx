@@ -33,7 +33,9 @@ export function MaitaParallax({ children }: { children: ReactNode }) {
     const schedule = () => {
       if (visible && !frame) frame = window.requestAnimationFrame(update);
     };
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
       visible = entry.isIntersecting;
       schedule();
     });

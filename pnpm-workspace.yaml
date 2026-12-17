@@ -2,10 +2,36 @@ packages:
   - "."
 
 overrides:
-  postcss: 8.5.31
-  sharp: 0.35.5
+  postcss: 8.5.35
+  sharp: 0.35.6
 
 ignoreScripts: true
 minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - glisse@1.0.0
+  # TypeScript 7.1.2 and its platform packages shipped on 2026-12-17.
+  # The native compiler is an explicit upgrade target, so it bypasses the
+  # 48-hour release-age gate. typescript-eslint still resolves `typescript`
+  # to @typescript/typescript6.
+  - typescript@7.1.2
+  - "@typescript/typescript-android-arm64@7.1.2"
+  - "@typescript/typescript-aix-ppc64@7.1.2"
+  - "@typescript/typescript-darwin-arm64@7.1.2"
+  - "@typescript/typescript-darwin-x64@7.1.2"
+  - "@typescript/typescript-freebsd-arm64@7.1.2"
+  - "@typescript/typescript-freebsd-x64@7.1.2"
+  - "@typescript/typescript-linux-arm64@7.1.2"
+  - "@typescript/typescript-linux-arm@7.1.2"
+  - "@typescript/typescript-linux-loong64@7.1.2"
+  - "@typescript/typescript-linux-mips64el@7.1.2"
+  - "@typescript/typescript-linux-ppc64@7.1.2"
+  - "@typescript/typescript-linux-riscv64@7.1.2"
+  - "@typescript/typescript-linux-s390x@7.1.2"
+  - "@typescript/typescript-linux-x64@7.1.2"
+  - "@typescript/typescript-netbsd-arm64@7.1.2"
+  - "@typescript/typescript-netbsd-x64@7.1.2"
+  - "@typescript/typescript-openbsd-arm64@7.1.2"
+  - "@typescript/typescript-openbsd-x64@7.1.2"
+  - "@typescript/typescript-sunos-x64@7.1.2"
+  - "@typescript/typescript-win32-arm64@7.1.2"
+  - "@typescript/typescript-win32-x64@7.1.2"

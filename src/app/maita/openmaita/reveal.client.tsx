@@ -25,18 +25,21 @@ export function Reveal({
     // Keep content already on screen visible, including direct anchor visits.
     if (element.getBoundingClientRect().top < window.innerHeight - 24) return;
 
+    const pending = styles.pending;
+
     function show() {
-      element?.classList.remove(styles.pending);
+      if (pending) element?.classList.remove(pending);
       observer.disconnect();
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) show();
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) show();
       },
       { threshold: 0, rootMargin: "0px 0px -24px 0px" },
     );
-    element.classList.add(styles.pending);
+    if (pending) element.classList.add(pending);
     observer.observe(element);
     element.addEventListener("focusin", show);
     reducedMotion.addEventListener("change", show);
