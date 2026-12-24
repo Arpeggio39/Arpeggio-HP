@@ -17,9 +17,11 @@ function unique(values: readonly string[]) {
 
 describe("albums", () => {
   it("keeps a unique, newest-first catalog", () => {
-    expect(unique(albums.map((album) => album.id))).toBe(true);
-    expect(albums[0]?.id).toBe("20260426");
-    expect(albums.at(-1)?.id).toBe("20121126");
+    const ids = albums.map((album) => album.id);
+
+    expect(ids.length).toBeGreaterThan(0);
+    expect(unique(ids)).toBe(true);
+    expect(ids).toEqual(ids.toSorted().reverse());
     for (const album of albums) {
       expect(album.title.length).toBeGreaterThan(0);
       expect(album.discs.length).toBeGreaterThan(0);

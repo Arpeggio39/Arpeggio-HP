@@ -4,6 +4,8 @@ import type { Album } from "./types";
 type AlbumLoader = () => Promise<Album>;
 
 const albumLoaders = {
+  "20260913": () =>
+    import("./album-2026-09-13").then((module) => module.album20260913),
   "20260426": () =>
     import("./album-2026-04-26").then((module) => module.album20260426),
   "20250914": () =>
