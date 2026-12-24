@@ -50,7 +50,7 @@ export const album20260913 = {
         {
           id: "20260913-disc-1-track-7",
           title: "7. 悲し合い",
-          credits: "作曲,歌詞　ういおん\nボーカル　初音ミク,夢眠ネム",
+          credits: "作曲,歌詞 ういおん\nボーカル 初音ミク,夢眠ネム",
           lyrics: "Om Namo Vajra\nBhaira Sarva Nada\nZanbara Ragnada\nKarana Maha\n\n\nいなくなるだけ　\n傍にあるだけ\nレア貴金属　かもね？\n触りたいだけ、ﾛ十えたいわけ!\nグロい策　かなり、thug　まだ痛く　歌詞は委託。\n騒ぎ出す、渡り合う、はやり立つ、ハマり役　Here,I am　かなり下ぐ。\n「も～ちょっとがんばりまぁ～す」\nギニア・ビサウ\n　　　　　　た\n　　　　　　だ\n　　　　　　光\n　　　　　　る",
         },
         {
@@ -62,7 +62,7 @@ export const album20260913 = {
         {
           id: "20260913-disc-1-track-9",
           title: "9. Βεελζεβούλ",
-          credits: "曲・詩　Med Art\nボーカル　骸音シーエ（初音ミク）",
+          credits: "曲・詩 Med Art\nボーカル 骸音シーエ（初音ミク）",
           lyrics: "神の贄たる肉体は蠢く\n\n受肉せし異形の胎\n\n地獄から迎えし儡骸\n\n黯き底へ堕ちる蠕動\n\n野蛮　破綻　狂気　汚悪　怨嗟\n\n剥がれ落ちた頭脳回路\n\n壊死した理性による惨劇\n\n羽音が走れば最後\n\n腐敗と死　群体の暴食\n\nHAHAHA\n\n!!corruption!!",
         },
         {
