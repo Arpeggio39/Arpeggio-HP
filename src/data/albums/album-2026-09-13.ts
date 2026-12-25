@@ -55,7 +55,7 @@ export const album20260913 = {
         },
         {
           id: "20260913-disc-1-track-7",
-          title: "7. 悲し合い",
+          title: "7. 悲し合う",
           credits: "曲・詞 ういおん　feat.初音ミク,夢眠ネム",
           lyrics:
             "Om Namo Vajra\nBhaira Sarva Nada\nZanbara Ragnada\nKarana Maha\n\n\nいなくなるだけ　\n傍にあるだけ\nレア貴金属　かもね？\n触りたいだけ、ﾛ十えたいわけ!\nグロい策　かなり、thug　まだ痛く　歌詞は委託。\n騒ぎ出す、渡り合う、はやり立つ、ハマり役　Here,I am　かなり下ぐ。\n「も～ちょっとがんばりまぁ～す」\nギニア・ビサウ\n　　　　　　た\n　　　　　　だ\n　　　　　　光\n　　　　　　る",
