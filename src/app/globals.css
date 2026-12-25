@@ -25,6 +25,48 @@
   --font-mono: var(--font-system-mono);
 }
 
+.legal-document h2 {
+  margin-block: 2rem 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.legal-document p,
+.legal-document li {
+  text-wrap: pretty;
+}
+
+.legal-document ol,
+.legal-document ul {
+  margin-block: 0.75rem;
+  padding-inline-start: 1.25rem;
+}
+
+.legal-document ol {
+  list-style: decimal;
+}
+
+.legal-document ul {
+  list-style: disc;
+}
+
+.legal-document li + li {
+  margin-block-start: 0.35rem;
+}
+
+.legal-document a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.legal-document a:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
 @theme {
   --breakpoint-content: 800px;
 

@@ -35,6 +35,24 @@
           ]
         },
         {
+          "source": "/form/privacy{,/**}",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            }
+          ]
+        },
+        {
+          "source": "/form/terms{,/**}",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            }
+          ]
+        },
+        {
           "source": "/maita/openmaita{,/**}",
           "headers": [
             {
